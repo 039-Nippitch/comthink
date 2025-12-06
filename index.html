@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>Restaurant WebApp</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+    body {
+        font-family: 'Prompt', sans-serif;
+        background: #faf6f0;
+        margin: 0;
+        padding: 0;
+        color: #333;
+    }
+
+    /* Header */
+    header {
+        background: #d94f04;
+        color: white;
+        padding: 18px 20px;
+        font-size: 22px;
+        font-weight: bold;
+        text-align: center;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+    }
+
+    .container {
+        padding: 20px;
+        max-width: 550px;
+        margin: auto;
+    }
+
+    .page { display: none; }
+    .active { display: block; }
+
+    /* Card */
+    .card {
+        background: white;
+        padding: 18px;
+        margin: 12px 0;
+        border-radius: 12px;
+        box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        transition: 0.2s;
+    }
+    .card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+    }
+
+    /* Buttons */
+    button {
+        width: 100%;
+        padding: 14px;
+        margin: 10px 0;
+        border: none;
+        border-radius: 10px;
+        font-size: 17px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.2s;
+        background: #d94f04;
+        color: white;
+    }
+    button:hover {
+        background: #b43f02;
+    }
+
+    .btn-secondary {
+        background: #666;
+    }
+    .btn-secondary:hover {
+        background: #444;
+    }
+
+    .menu-title {
+        font-size: 19px;
+        font-weight: bold;
+    }
+
+</style>
+</head>
+
+<body>
+
+<header>🍽 ระบบร้านอาหาร</header>
+
+<div class="container">
+
+<!-- ---------------- หน้าเข้าสู่ระบบ ---------------- -->
+<div id="login" class="page active">
+    <h2>เข้าสู่ระบบ</h2>
+    <button onclick="go('home')">เข้าสู่ระบบ</button>
+    <button class="btn-secondary" onclick="go('home')">ไม่เข้าสู่ระบบ</button>
+</div>
+
+<!-- ---------------- หน้าเมนูหลัก ---------------- -->
+<div id="home" class="page">
+    <h2>เมนูหลัก</h2>
+    <button onclick="go('table')">📌 จองโต๊ะ</button>
+    <button onclick="go('menu')">🍜 สั่งอาหาร</button>
+    <button onclick="go('payment')">💰 ชำระเงิน</button>
+</div>
+
+<!-- ---------------- ระบบจองโต๊ะ ---------------- -->
+<div id="table" class="page">
+    <h2>🪑 ระบบจองโต๊ะ</h2>
+
+    <div id="tableStatus" class="card">
+        <b>สถานะโต๊ะ:</b> ยังไม่ได้จอง
+    </div>
+
+    <button onclick="bookTable()">จองโต๊ะ</button>
+    <button class="btn-secondary" onclick="go('home')">ย้อนกลับ</button>
+</div>
+
+<!-- ---------------- เมนูอาหาร ---------------- -->
+<div id="menu" class="page">
+    <h2>🍽 เมนูอาหาร</h2>
+
+    <div class="card">
+        <div class="menu-title">ผัดไทย — 60 บาท</div>
+        <button onclick="addOrder('ผัดไทย')">เพิ่มลงตะกร้า</button>
+    </div>
+
+    <div class="card">
+        <div class="menu-title">กะเพราหมู — 50 บาท</div>
+        <button onclick="addOrder('กะเพราหมู')">เพิ่มลงตะกร้า</button>
+    </div>
+
+    <div class="card">
+        <div class="menu-title">ต้มยำกุ้ง — 90 บาท</div>
+        <button onclick="addOrder('ต้มยำกุ้ง')">เพิ่มลงตะกร้า</button>
+    </div>
+
+    <button onclick="go('orderList')">📄 ดูรายการอาหารที่สั่ง</button>
+    <button class="btn-secondary" onclick="go('home')">ย้อนกลับ</button>
+</div>
+
+<!-- ---------------- รายการอาหาร ---------------- -->
+<div id="orderList" class="page">
+    <h2>🧾 รายการอาหารที่สั่ง</h2>
+    <div id="orderOutput" class="card"></div>
+
+    <button class="btn-secondary" onclick="go('home')">กลับสู่เมนูหลัก</button>
+</div>
+
+<!-- ---------------- ระบบชำระเงิน ---------------- -->
+<div id="payment" class="page">
+    <h2>💳 ชำระเงิน</h2>
+    <button onclick="pay('qr')">จ่ายผ่าน QR Code</button>
+    <button onclick="pay('counter')">จ่ายที่หน้าเคาน์เตอร์</button>
+    <button class="btn-secondary" onclick="go('home')">ย้อนกลับ</button>
+</div>
+
+</div>
+
+<script>
+    // ---------------- Navigation ----------------
+    function go(page) {
+        document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+        document.getElementById(page).classList.add("active");
+    }
+
+    // ---------------- Table Booking ----------------
+    let hasTable = false;
+
+    function bookTable() {
+        hasTable = true;
+        document.getElementById("tableStatus").innerHTML =
+            "<b>สถานะโต๊ะ:</b> ✅ จองเรียบร้อยแล้ว";
+        alert("จองโต๊ะสำเร็จ!");
+    }
+
+    // ---------------- Order System ----------------
+    let orders = [];
+
+    function addOrder(name) {
+        orders.push(name);
+        alert("เพิ่มรายการ: " + name);
+    }
+
+    function showOrders() {
+        if (orders.length === 0) {
+            document.getElementById("orderOutput").innerHTML = "ยังไม่มีรายการอาหาร";
+            return;
+        }
+        document.getElementById("orderOutput").innerHTML =
+            orders.map(o => "• " + o).join("<br>");
+    }
+
+    document.getElementById("orderList").addEventListener("click", showOrders);
+
+    // ---------------- Payment ----------------
+    function pay(type) {
+        if (type === "qr") {
+            alert("ชำระเงินผ่าน QR สำเร็จ!");
+        } else {
+            alert("โปรดไปรับใบเสร็จที่หน้าเคาน์เตอร์");
+        }
+    }
+</script>
+
+</body>
+</html>
